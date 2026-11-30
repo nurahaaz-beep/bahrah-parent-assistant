@@ -167,6 +167,11 @@ body{background:#f4f8f6}
   .mainPanel .composer{width:96%}
 }
 
+
+/* عداد الزيارات */
+.visitCounter{position:relative;z-index:10;align-self:center;display:flex;align-items:center;gap:10px;margin:0 auto 8px;padding:10px 18px;border:1px solid #dce7e2;border-radius:14px;background:#edf4f0;color:#176f5d;font-size:13px}
+.visitCounter strong{font-size:20px;font-variant-numeric:tabular-nums}
+
 </style>
 </head>
 <body>
@@ -198,6 +203,10 @@ body{background:#f4f8f6}
   
 </section>
 
+<div class="visitCounter" aria-live="polite">
+  <span>عدد زيارات الموقع</span>
+  <strong id="visitCount">…</strong>
+</div>
 <div class="footer">
   مديرة المدرسة / ليلى مبارك
 </div>
@@ -324,6 +333,19 @@ async function send(){
 function newChat(){location.reload()}
 function esc(s){return s.replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]))}
 loadQuestions();
+
+async function registerSiteVisit(){
+  const counter = document.getElementById("visitCount");
+  try {
+    const { data: total, error } = await supabaseClient.rpc("increment_site_visits");
+    if(error || total === null || total === undefined) throw error || new Error("Missing visit count");
+    counter.textContent = new Intl.NumberFormat("en-US").format(total);
+  } catch(error) {
+    console.error("Visit counter:", error);
+    counter.textContent = "غير متاح مؤقتًا";
+  }
+}
+registerSiteVisit();
 </script>
 </body>
 </html>
